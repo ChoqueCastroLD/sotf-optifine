@@ -16,6 +16,8 @@ When a save loads, the game's loader adds three pauses that don't wait on any wo
 
 Optifine sets them to zero. All the loading work still happens in the same order.
 
+![The loading timeline with and without the idle waits](screenshots/2-what-it-skips.png)
+
 ## Measured
 
 The same save, the same PC, eight launches taking turns with the setting on and off. Times are from the click on "Load" to the moment you are in the world.
