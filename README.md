@@ -52,7 +52,7 @@ For testing, in the console (F1):
 
 | Command | What it does |
 |---|---|
-| `optifine_bench <seconds> [label]` | Measures frame times for that long without the frame cap: average fps, 1% low, worst frame, and every hitch over 50 ms with how much memory the garbage collector freed. Also appended to `Mods/SotfOptifine/bench.csv` |
+| `optifine_bench [seconds] [label]` | Measures frame times for that long (30 s by default) without the frame cap: average fps, 1% low, worst frame, and every hitch over 50 ms with how much memory the garbage collector freed. Also appended to `Mods/SotfOptifine/bench.csv` |
 | `optifine_load` | Prints the last load's timeline, phase by phase |
 | `optifine_dump` | Prints the engine settings the game chose (loading, threads, GC, physics) |
 
