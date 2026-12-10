@@ -54,6 +54,7 @@ public static class Core
         if (Load.Active)
         {
             Load.Tick();
+            Unlock.Tick();
             if (LocalPlayer.IsInWorld) Load.End("player in world", restoreOnly: false);
         }
         if (Bench.Running) Bench.Tick();

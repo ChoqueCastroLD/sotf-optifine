@@ -1,10 +1,35 @@
 # Optifine
 
-Shorter loading screens. After the world has finished loading, the game's loader still waits a few fixed seconds before it lets you in. Optifine skips those idle waits. That's all it changes: graphics, gameplay and saves stay exactly as they are.
+Shorter loading screens: about **14 seconds less** on every load in our tests (61.9 s down to 47.8 s).
+
+While a save loads, the game keeps the menu's frame pacing: vsync on every second refresh, a 30 fps cap, and the engine set to load "in the background". Unity sets the world up a few milliseconds at a time, once per frame, so the loader spends about half of the loading screen just waiting for the next frame. Optifine lifts those limits for the length of the load only, and puts back exactly what the game asked for the moment you are in the world. It also skips the fixed idle waits the loader adds after the world is ready.
+
+That's all it changes: graphics, frame rate in game, gameplay and saves stay exactly as they are.
 
 Single player and multiplayer. Only the players who want it need it. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
 
-## What it skips
+## Full-speed loading (1.1.0)
+
+| During a load | The game | With Optifine |
+|---|---|---|
+| Vsync | every second refresh | off |
+| Frame cap | 30 fps | none |
+| Background loading priority | below normal | high |
+
+The loading screen draws more frames and the engine spends up to 50 ms per frame setting up the world instead of a few. As soon as you are standing in the world (or the load is abandoned), Optifine restores the values the game last asked for. We checked the frame pacing in the world after loading with the setting on and off: it is identical.
+
+![Load time with 1.0.0 and 1.1.0](screenshots/3-full-speed-loading.png)
+
+Same save, same PC, 15 mods installed, eight launches taking turns with the setting on and off:
+
+| | Run 1 | Run 2 | Run 3 | Run 4 | Average |
+|---|---|---|---|---|---|
+| Off | 62.2 s | 61.9 s | 61.7 s | 61.7 s | **61.9 s** |
+| On | 49.9 s | 46.9 s | 47.0 s | 47.3 s | **47.8 s** |
+
+Faster in every run. The biggest part is the step after the world scene is loaded, which went from about 19 s to about 7.5 s. Your loading screen may run a bit warmer on the GPU for those seconds, as it is no longer capped.
+
+## The idle waits it skips (1.0.0)
 
 When a save loads, the game's loader adds three pauses that don't wait on any work:
 
@@ -18,7 +43,7 @@ Optifine sets them to zero. All the loading work still happens in the same order
 
 ![The loading timeline with and without the idle waits](screenshots/2-what-it-skips.png)
 
-## Measured
+## Measured (idle waits)
 
 The same save, the same PC, eight launches taking turns with the setting on and off. Times are from the click on "Load" to the moment you are in the world.
 
@@ -31,7 +56,7 @@ The same save, the same PC, eight launches taking turns with the setting on and 
 
 That is about **2.3 s (5%) less on every load**, and it was faster in every single run. Your numbers depend on your disk and CPU; the mod writes every load time to `Mods/SotfOptifine/load.csv` so you can check for yourself.
 
-In multiplayer the host and a joining player each skip their own waits. A host and a client were tested together with it on both sides, and the client joined and played normally.
+In multiplayer the host and a joining player each speed up their own load. A host and a client were tested together with 1.1.0 on both sides, and the client joined and played normally.
 
 ## What was tried and left out
 
@@ -43,8 +68,9 @@ During the tests, Optifine's frame-hitch tracker found a 150 ms stutter every 20
 
 In the mod settings:
 
+- **Load at full speed** (`unlock_loading`, on by default). Turn it off to keep the game's frame cap and vsync during loading.
 - **Skip the loader's idle waits** (`trim_waits`, on by default). Turn it off to get the original waits back.
-- **Log load times** (`load_report`, on by default). Writes a line like `LOAD 45.42s [trim_waits=on]` to the RedLoader log and appends it to `Mods/SotfOptifine/load.csv`.
+- **Log load times** (`load_report`, on by default). Writes a line like `LOAD 47.82s [trim_waits=on unlock=on]` to the RedLoader log and appends it to `Mods/SotfOptifine/load.csv`.
 
 ## Commands
 

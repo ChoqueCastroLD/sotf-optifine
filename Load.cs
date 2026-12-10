@@ -30,6 +30,7 @@ public static class Load
         _initSeen = false;
         Clock.Restart();
         Mark(why);
+        Core.Safe(Unlock.Begin);
     }
 
     public static void Mark(string what)
@@ -47,6 +48,7 @@ public static class Load
     public static void End(string why, bool restoreOnly)
     {
         if (!Active) return;
+        Core.Safe(Unlock.End);
         Mark(why);
         Active = false;
         Clock.Stop();
@@ -67,7 +69,7 @@ public static class Load
         Csv.Append("load.csv", "utc,seconds,flags", $"{DateTime.UtcNow:o},{Clock.Elapsed.TotalSeconds:F3},{Flags()}");
     }
 
-    public static string Flags() => "trim_waits=" + (Config.Trim ? "on" : "off");
+    public static string Flags() => "trim_waits=" + (Config.Trim ? "on" : "off") + " unlock=" + (Config.Unlock ? "on" : "off");
 
     // --- Hooks into the game's own loading pipeline (timeline marks + diagnostics) ---
 
