@@ -7,10 +7,18 @@ namespace SotfOptifine;
 
 public class SotfOptifineMod : SonsMod
 {
-    protected override void OnInitializeMod() => Config.Init();
+    // Only on the official RedLoader (OfficialLoader.cs): on Modstoke the mod is not registered at all.
+    protected override void OnPreSupportModule() => OfficialLoader.Check("Optifine");
+
+    protected override void OnInitializeMod()
+    {
+        if (OfficialLoader.Missing) return;
+        Config.Init();
+    }
 
     protected override void OnSdkInitialized()
     {
+        if (OfficialLoader.Missing) return;
         SettingsRegistry.CreateSettings(this, null, typeof(Config));
         Core.Boot();
     }
